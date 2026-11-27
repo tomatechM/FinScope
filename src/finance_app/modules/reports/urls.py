@@ -1,13 +1,24 @@
 """URL builders for the Reports feature."""
 
+from collections.abc import Mapping
 from typing import Any
+from urllib.parse import urlencode
 
-from finance_app.core.urls import QueryStringArgs, build_app_url, build_query_url
+from flask import url_for
+
+from finance_app.core.urls import QueryStringArgs, build_query_url, clean_query
 
 
-def build_reports_url(endpoint: str = "reports.overview", **params: object) -> str:
-    """Build a Reports URL with blank query values removed."""
-    return build_app_url(endpoint, **params)
+def build_reports_url(
+    endpoint: str = "reports.overview",
+    route_values: Mapping[str, Any] | None = None,
+    **params: object,
+) -> str:
+    """Build a Reports URL with optional route values and blank query values removed."""
+    route = url_for(endpoint, **dict(route_values or {}))
+    cleaned_params = clean_query(params)
+    query = urlencode(cleaned_params, doseq=True)
+    return f"{route}?{query}" if query else route
 
 
 def reports_url(

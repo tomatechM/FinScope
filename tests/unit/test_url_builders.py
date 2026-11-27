@@ -97,6 +97,21 @@ def test_reports_url_removes_blank_query_values(presentation_app):
     }
 
 
+def test_reports_url_supports_route_values_with_clean_query(presentation_app):
+    """Verify Reports URLs retain path targets while omitting cleared filters."""
+    with presentation_app.test_request_context("/reports/categories/7"):
+        url = build_reports_url(
+            "reports.category_report",
+            route_values={"category_id": 7},
+            period="custom",
+            date_from="",
+            date_to=None,
+        )
+
+    assert urlsplit(url).path == "/reports/categories/7"
+    assert parsed_query(url) == {"period": ["custom"]}
+
+
 def test_reports_url_preserves_and_overrides_query_values(presentation_app):
     """Verify Reports URLs preserve current filters and stringify overrides."""
     with presentation_app.test_request_context("/reports?period=ytd&account_id=3&empty="):
