@@ -11,7 +11,7 @@ from finance_app.core.filter_summary import (
     selected_values_label,
     value_or_default,
 )
-from finance_app.core.i18n import format_month_year, weekday_abbreviation_labels
+from finance_app.core.i18n import format_month_year, gettext, weekday_abbreviation_labels
 from finance_app.modules.accounts.filters import parse_account_id
 from finance_app.modules.categories.tag_filters import UNTAGGED_TAG_FILTER
 from finance_app.modules.merchants.filters import (
@@ -141,9 +141,9 @@ def build_calendar_context(args: Any) -> dict[str, Any]:
 def calendar_heatmap_options() -> list[dict[str, str]]:
     """Return heatmap metric options for Calendar controls and summaries."""
     return [
-        {"value": "spending", "label": "Spending"},
-        {"value": "income", "label": "Income"},
-        {"value": "net", "label": "Net cash flow"},
+        {"value": "spending", "label": gettext("Spending")},
+        {"value": "income", "label": gettext("Income")},
+        {"value": "net", "label": gettext("Net cash flow")},
     ]
 
 
@@ -159,26 +159,26 @@ def build_calendar_filter_summary_items(
 ) -> list[dict[str, str]]:
     """Return selected Calendar filters as template-ready summary items."""
     return [
-        filter_summary_item("Month", month_label),
+        filter_summary_item(gettext("Month"), month_label),
         filter_summary_item(
-            "Account",
+            gettext("Account"),
             selected_account_label(account_options, selected_account_id),
         ),
-        filter_summary_item("Merchant", value_or_default(merchant_filter_label)),
+        filter_summary_item(gettext("Merchant"), value_or_default(merchant_filter_label)),
         filter_summary_item(
-            "Heatmap",
-            selected_option_label(heatmap_options, heatmap_metric, "Spending"),
+            gettext("Heatmap"),
+            selected_option_label(heatmap_options, heatmap_metric, gettext("Spending")),
         ),
         filter_summary_item(
-            "Categories",
-            selected_values_label(selected_categories, "All categories"),
+            gettext("Categories"),
+            selected_values_label(selected_categories, gettext("All categories")),
         ),
         filter_summary_item(
-            "Tags",
+            gettext("Tags"),
             selected_values_label(
                 selected_tags,
-                "All tags",
-                translated_value_labels={UNTAGGED_TAG_FILTER: "Untagged"},
+                gettext("All tags"),
+                translated_value_labels={UNTAGGED_TAG_FILTER: gettext("Untagged")},
             ),
         ),
     ]
@@ -192,11 +192,11 @@ def calendar_empty_state_message(
 ) -> str:
     """Return the calendar empty-state message for the active filter context."""
     if has_account_filter and has_merchant_filter:
-        return "No posted transactions match this account and merchant."
+        return gettext("No posted transactions match this account and merchant.")
     if has_account_filter:
-        return "No posted transactions match this account."
+        return gettext("No posted transactions match this account.")
     if has_merchant_filter:
-        return "No posted transactions match this merchant."
+        return gettext("No posted transactions match this merchant.")
     if has_applied_filters:
-        return "No posted transactions match the current filters."
-    return "No posted transactions for this month."
+        return gettext("No posted transactions match the current filters.")
+    return gettext("No posted transactions for this month.")

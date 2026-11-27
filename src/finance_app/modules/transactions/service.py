@@ -22,6 +22,7 @@ from finance_app.core.filter_summary import (
     selected_values_label,
     value_or_default,
 )
+from finance_app.core.i18n import gettext
 from finance_app.core.money import MoneyValue
 from finance_app.core.periods import DATE_PERIOD_OPTIONS, PERIOD_CUSTOM
 from finance_app.database.engine import db_core_transaction
@@ -281,11 +282,11 @@ def update_transaction_category_from_form(transaction_id: int, form: Any) -> dic
         tag_names = normalize_tag_names(form.getlist("tags"), tag_options)
 
         if not new_category:
-            return {"message": "Category cannot be empty."}
+            return {"message": gettext("Category cannot be empty.")}
 
         tx = get_transaction_for_category_update(conn, transaction_id)
         if tx is None:
-            return {"message": "Transaction not found."}
+            return {"message": gettext("Transaction not found.")}
 
         description = tx["description"].strip()
         rule_action = form.get("rule_action", "transaction_only")
@@ -300,7 +301,7 @@ def update_transaction_category_from_form(transaction_id: int, form: Any) -> dic
                 form.get("amount_max", ""),
             )
             if not merchant_key:
-                return {"message": "Rule keyword is required when saving a rule."}
+                return {"message": gettext("Rule keyword is required when saving a rule.")}
 
         result = assign_manual_category(
             conn,
@@ -314,7 +315,7 @@ def update_transaction_category_from_form(transaction_id: int, form: Any) -> dic
         )
 
         if not result.updated:
-            return {"message": "Transaction not found."}
+            return {"message": gettext("Transaction not found.")}
 
         if rule_action == "save":
             return {
@@ -329,8 +330,8 @@ def update_transaction_category_from_form(transaction_id: int, form: Any) -> dic
                 },
             }
         if result.transaction_changed:
-            return {"message": "Category updated for this transaction only."}
-        return {"message": "No transaction changes to save."}
+            return {"message": gettext("Category updated for this transaction only.")}
+        return {"message": gettext("No transaction changes to save.")}
 
 
 def verify_transaction_by_id(transaction_id: int) -> bool:
@@ -384,7 +385,12 @@ def queue_selected_transaction_recategorization(transaction_ids: Iterable[object
     """
     ids = normalized_transaction_ids(transaction_ids)
     if not ids:
-        return {"ok": False, "selected_count": 0, "job_id": None, "message": "Select at least one transaction."}
+        return {
+            "ok": False,
+            "selected_count": 0,
+            "job_id": None,
+            "message": gettext("Select at least one transaction."),
+        }
 
     try:
         job_id = submit_background_job(
@@ -398,7 +404,7 @@ def queue_selected_transaction_recategorization(transaction_ids: Iterable[object
             "ok": False,
             "selected_count": len(ids),
             "job_id": None,
-            "message": "Recategorization could not be queued. Try again.",
+            "message": gettext("Recategorization could not be queued. Try again."),
         }
     return {"ok": True, "selected_count": len(ids), "job_id": job_id}
 
@@ -407,12 +413,12 @@ def estimate_selected_transaction_recategorization(transaction_ids: Iterable[obj
     """Return a token estimate for selected-transaction recategorization."""
     ids = normalized_transaction_ids(transaction_ids)
     if not ids:
-        return {"ok": False, "message": "Select at least one transaction."}
+        return {"ok": False, "message": gettext("Select at least one transaction.")}
 
     with db_core_transaction() as conn:
         rows = get_transactions_for_recategorization(conn, ids)
         if not rows:
-            return {"ok": False, "message": "No selected transactions found."}
+            return {"ok": False, "message": gettext("No selected transactions found.")}
 
         unknown_category = get_unknown_category(conn) or UNKNOWN_CATEGORY
         transactions = categorize_transactions([dict(row) for row in rows], conn=conn)
@@ -751,7 +757,7 @@ def apply_transaction_ai_suggestion(
     if not suggestion or int(suggestion.get("transaction_id") or 0) != int(transaction_id):
         return expired_ai_suggestion_result()
     if not suggestion.get("can_apply") or not suggestion.get("persistence"):
-        return {"updated": False, "message": "AI suggestion cannot be applied."}
+        return {"updated": False, "message": gettext("AI suggestion cannot be applied.")}
     original_state = suggestion.get("original_state")
     if not valid_ai_suggestion_original_state(original_state):
         return expired_ai_suggestion_result()
@@ -777,7 +783,7 @@ def apply_transaction_ai_suggestion(
             if not keyword:
                 return {
                     "updated": False,
-                    "message": "Rule keyword is required when saving a rule.",
+                    "message": gettext("Rule keyword is required when saving a rule."),
                 }
 
         assert isinstance(original_state, Mapping)
@@ -808,13 +814,13 @@ def apply_transaction_ai_suggestion(
             return {
                 "updated": True,
                 "saved_rule_id": saved_rule_id,
-                "message": "AI suggestion applied. Rule saved.",
+                "message": gettext("AI suggestion applied. Rule saved."),
                 "rule_label": f"{keyword}{amount_bounds_label(amount_min, amount_max)}",
             }
         return {
             "updated": True,
             "saved_rule_id": None,
-            "message": "AI suggestion applied to this transaction.",
+            "message": gettext("AI suggestion applied to this transaction."),
         }
 
 
@@ -823,7 +829,7 @@ def expired_ai_suggestion_result() -> dict[str, Any]:
     return {
         "updated": False,
         "expired": True,
-        "message": AI_SUGGESTION_EXPIRED_MESSAGE,
+        "message": gettext(AI_SUGGESTION_EXPIRED_MESSAGE),
     }
 
 

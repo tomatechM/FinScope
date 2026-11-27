@@ -9,6 +9,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from finance_app.core.constants import TRANSACTION_KINDS
+from finance_app.core.i18n import gettext
 from finance_app.modules.categories.sources import (
     category_confidence_label,
     category_source_badge_class,
@@ -105,7 +106,7 @@ def llm_transaction_rule_keyword(original_row: Mapping[str, Any]) -> str:
 def ai_suggestion_message(request_status: Mapping[str, Any], can_apply: bool) -> str:
     """Return a user-facing message for a one-transaction AI suggestion."""
     if request_status.get("status") == "ok":
-        return "AI suggestion ready." if can_apply else "AI suggestion cannot be applied."
+        return gettext("AI suggestion ready.") if can_apply else gettext("AI suggestion cannot be applied.")
     return ai_request_failure_message(request_status)
 
 
@@ -114,7 +115,7 @@ def disabled_ai_result() -> dict[str, Any]:
     return {
         "ok": False,
         "applied": False,
-        "message": "Single-transaction AI is disabled in settings.",
+        "message": gettext("Single-transaction AI is disabled in settings."),
         "request_status_label": "disabled",
     }
 
@@ -123,7 +124,7 @@ def disabled_ai_estimate_result() -> dict[str, Any]:
     """Return the estimate result shown when single-transaction AI is disabled."""
     return {
         "ok": False,
-        "message": "Single-transaction AI is disabled in settings.",
+        "message": gettext("Single-transaction AI is disabled in settings."),
     }
 
 
@@ -133,7 +134,7 @@ def missing_transaction_ai_result(transaction_id: int) -> dict[str, Any]:
         "ok": False,
         "applied": False,
         "transaction_id": transaction_id,
-        "message": "Transaction not found.",
+        "message": gettext("Transaction not found."),
         "request_status_label": "not_found",
     }
 
@@ -143,7 +144,7 @@ def missing_transaction_ai_estimate_result(transaction_id: int) -> dict[str, Any
     return {
         "ok": False,
         "transaction_id": transaction_id,
-        "message": "Transaction not found.",
+        "message": gettext("Transaction not found."),
     }
 
 
@@ -151,7 +152,7 @@ def disabled_ai_apply_result() -> dict[str, Any]:
     """Return the apply result shown when single-transaction AI is disabled."""
     return {
         "updated": False,
-        "message": "Single-transaction AI is disabled in settings.",
+        "message": gettext("Single-transaction AI is disabled in settings."),
     }
 
 
@@ -160,7 +161,7 @@ def missing_transaction_apply_result(transaction_id: int) -> dict[str, Any]:
     return {
         "updated": False,
         "transaction_id": transaction_id,
-        "message": "Transaction not found.",
+        "message": gettext("Transaction not found."),
     }
 
 
@@ -168,12 +169,12 @@ def ai_request_failure_message(request_status: Mapping[str, Any]) -> str:
     """Return a user-facing message for a request that was not persisted."""
     status = request_status.get("status")
     if status == "configuration_missing":
-        return "OpenAI API key is not configured."
+        return gettext("OpenAI API key is not configured.")
     if status == "dependency_missing":
-        return "OpenAI package is not installed."
+        return gettext("OpenAI package is not installed.")
     if status == "not_requested":
-        return "AI categorization did not run."
-    return "AI categorization could not be applied."
+        return gettext("AI categorization did not run.")
+    return gettext("AI categorization could not be applied.")
 
 
 def parse_ai_metadata(value: object) -> dict[str, Any]:
@@ -223,7 +224,9 @@ def ai_token_estimate_result(scope: str, transaction_count: int, estimate: Mappi
         "scope": scope,
         "transaction_count": transaction_count,
         "message": (
-            "No AI request would be sent for this action." if request_count == 0 else "AI usage estimate ready."
+            gettext("No AI request would be sent for this action.")
+            if request_count == 0
+            else gettext("AI usage estimate ready.")
         ),
         "estimate": dict(estimate),
     }
