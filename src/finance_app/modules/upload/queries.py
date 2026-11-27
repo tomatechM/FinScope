@@ -10,9 +10,45 @@ from sqlalchemy import func, select
 
 from finance_app.core.category_sql import transaction_category_label_expression
 from finance_app.database.tables import accounts as accounts_table
+from finance_app.database.tables import statement_types as _statement_types_table
 from finance_app.database.tables import statement_types as statement_types_table
 from finance_app.database.tables import statements as statements_table
 from finance_app.database.tables import transactions as transactions_table
+
+
+def statement_import_row(conn: Any, statement_id: int) -> Any:
+    """Return persisted statement data needed to queue import work."""
+    return (
+        conn.execute(
+            select(
+                statements_table.c.id,
+                statements_table.c.account_id,
+                statements_table.c.filename,
+                statements_table.c.extension,
+                statements_table.c.raw_text,
+                statements_table.c.import_status,
+                statements_table.c.interac_direction,
+                statements_table.c.date_order,
+                _statement_types_table.c.parser_type,
+                _statement_types_table.c.import_mode,
+            ).select_from(statements_table.join(
+                _statement_types_table,
+                _statement_types_table.c.id == statements_table.c.statement_type_id,
+            )).where(statements_table.c.id == statement_id)
+        ).mappings().fetchone()
+    )
+
+
+def statement_by_checksum(conn: Any, checksum: str) -> Any:
+    """Return an uploaded statement row by checksum for duplicate detection."""
+    return conn.execute(
+        select(
+            statements_table.c.id,
+            statements_table.c.filename,
+            statements_table.c.uploaded_at,
+            statements_table.c.import_status,
+        ).where(statements_table.c.checksum == checksum)
+    ).mappings().fetchone()
 
 STATEMENT_TEXT_PREVIEW_CHARS = 2000
 

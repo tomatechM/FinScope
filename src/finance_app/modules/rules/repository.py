@@ -33,7 +33,8 @@ from finance_app.modules.categories.repository import (
 from finance_app.modules.categories.service import create_category
 from finance_app.modules.categories.sources import TransactionCategoryState
 from finance_app.modules.categories.taxonomy import get_rule_tags_by_rule_id, set_rule_tags
-from finance_app.modules.merchants.repository import find_merchant_by_name, get_or_create_merchant_for_name
+from finance_app.modules.merchants.queries import find_merchant_by_name
+from finance_app.modules.merchants.repository import get_or_create_merchant_for_name
 
 
 def existing_category_names(conn: Any) -> set[str]:
